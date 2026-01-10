@@ -10,6 +10,8 @@ const userRoutes = require('./routes/userRoutes');
 const routeRoutes = require('./routes/routeRoutes');
 const scheduleRoutes = require('./routes/scheduleRoutes');
 const bookingRoutes = require('./routes/bookingRoutes');
+const chatRoutes = require('./routes/chatRoutes');
+const webhookRoutes = require('./routes/webhookRoutes');
 const database = require('./config/database');
 
 const app = express();
@@ -17,8 +19,11 @@ const app = express();
 // Middleware
 app.use(helmet());
 app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:3000', // ADD THIS
-  credentials: true, // Allows cookies to be sent
+  origin: [
+    "https://bus-booking-frontend-270752443588.us-central1.run.app",
+    process.env.CLIENT_URL
+  ].filter(Boolean),
+  credentials: true,
 }));
 app.use(morgan('dev'));
 app.use(cookieParser());
@@ -29,6 +34,8 @@ app.use(express.urlencoded({ extended: true }));
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/routes', routeRoutes);
+app.use('/api/chat', chatRoutes);
+app.use('/api/webhook', webhookRoutes);
 app.use('/api/schedules', scheduleRoutes);
 app.use('/api/bookings', bookingRoutes);
 
