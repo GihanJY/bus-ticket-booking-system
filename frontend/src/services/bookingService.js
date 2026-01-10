@@ -1,17 +1,17 @@
 import api from './api';
 
 const bookingService = {
-  // Get all user's bookings
-  getUserBookings: async () => {
+  // Get current user's bookings
+  getUserBookings: async (params = {}) => {
     try {
-      const response = await api.get('/bookings');
+      const response = await api.get('/bookings/my-bookings', { params });
       return response.data;
     } catch (error) {
       throw error;
     }
   },
 
-  // Get booking by ID
+  // Get booking by ID (user's own booking)
   getBookingById: async (id) => {
     try {
       const response = await api.get(`/bookings/${id}`);
@@ -47,6 +47,17 @@ const bookingService = {
       const response = await api.put(`/bookings/${id}/payment`, {
         payment_status: paymentStatus
       });
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  },
+
+  // Get bookings with filters (filtered list of user's bookings)
+  getFilteredBookings: async (params) => {
+    try {
+      // params can include: status, page, limit
+      const response = await api.get('/bookings/my-bookings', { params });
       return response.data;
     } catch (error) {
       throw error;

@@ -7,10 +7,10 @@ const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
-  withCredentials: true,
+  withCredentials: true, // Important for sending cookies
 });
 
-// Request interceptor - Add auth token to all requests
+// Request interceptor
 api.interceptors.request.use(
   (config) => {
     return config;
@@ -27,17 +27,20 @@ api.interceptors.response.use(
   },
   (error) => {
     if (error.response) {
-      // Handle 401 Unauthorized - ONLY redirect if NOT checking auth
+      // Handle 401 Unauthorized
       if (error.response.status === 401) {
-        // Don't redirect if this is a /users/me request (auth check)
-        if (!error.config.url.includes('/users/me')) {
+        // Don't redirect if this is an auth verification request
+        if (!error.config.url.includes('/auth/verify') && !error.config.url.includes('/users/me')) {
           localStorage.removeItem('user');
           window.location.href = '/login';
         }
       }
       
-      // Handle other errors
-      console.error('API Error:', error.response.data);
+      // Handle 403 Forbidden (Admin access required)
+      if (error.response.status === 403) {
+        console.error('Access forbidden:', error.response.data);
+      }
+      
       return Promise.reject(error.response.data);
     } else if (error.request) {
       console.error('Network Error:', error.request);

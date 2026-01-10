@@ -1,10 +1,10 @@
 import api from './api';
 
 const routeService = {
-  // Get all routes
-  getAllRoutes: async () => {
+  // Get all routes with optional filters
+  getAllRoutes: async (params = {}) => {
     try {
-      const response = await api.get('/routes');
+      const response = await api.get('/routes', { params });
       return response.data;
     } catch (error) {
       throw error;
@@ -31,7 +31,7 @@ const routeService = {
     }
   },
 
-  // Create new route (admin)
+  // Create new route (admin only)
   createRoute: async (routeData) => {
     try {
       const response = await api.post('/routes', routeData);
@@ -41,7 +41,7 @@ const routeService = {
     }
   },
 
-  // Update route (admin)
+  // Update route (admin only)
   updateRoute: async (id, routeData) => {
     try {
       const response = await api.put(`/routes/${id}`, routeData);
@@ -51,7 +51,7 @@ const routeService = {
     }
   },
 
-  // Delete route (admin)
+  // Delete route (admin only)
   deleteRoute: async (id) => {
     try {
       const response = await api.delete(`/routes/${id}`);

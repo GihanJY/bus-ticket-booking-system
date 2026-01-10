@@ -4,6 +4,7 @@ import { use, useState } from "react";
 import Link from "next/link";
 import { Bus, Mail, Lock, User, ArrowRight } from "lucide-react";
 import Navbar from "../../components/Navbar";
+import Footer from "../../components/Footer"
 import SearchForm from "../../components/SearchForm";
 import AllRoutes from "../../components/AllRoutes";
 
@@ -27,6 +28,7 @@ export default function Register() {
 
         <AllRoutes />
       </div>
+      <Footer />
     </>
   );
 }

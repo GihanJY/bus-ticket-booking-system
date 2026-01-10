@@ -13,20 +13,21 @@ export default function PopularRoutes() {
     fetchRoutes();
   }, []);
 
-  const fetchRoutes = async () => {
-    try {
-      setLoading(true);
-      const response = await routeService.getAllRoutes();
-      console.log("Routes: ", response);
-      setRoutes(response);
-      setError(null);
-    } catch (err) {
-      setError(err.message);
-      console.error('Error fetching routes:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
+const fetchRoutes = async () => {
+  try {
+    setLoading(true);
+    const response = await routeService.getAllRoutes();
+    console.log("Routes: ", response);
+
+    setRoutes(response.routes || []);
+    setError(null);
+  } catch (err) {
+    setError(err.message);
+    console.error('Error fetching routes:', err);
+  } finally {
+    setLoading(false);
+  }
+};
 
   const handleBooking = (route) => {
     alert(`Booking initiated from ${route.origin} to ${route.destination}. Price: LKR ${route.base_price}`);

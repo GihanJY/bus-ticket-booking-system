@@ -21,9 +21,6 @@ export default function Home() {
     <main className="min-h-screen bg-gray-50">
       <Navbar />
       <Hero />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <SearchForm onSearch={handleSearch} />
-      </div>
       <PopularRoutes />
       <Features />
       <Footer />

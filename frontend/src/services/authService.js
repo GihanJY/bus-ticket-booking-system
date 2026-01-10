@@ -5,7 +5,7 @@ const authService = {
   register: async (userData) => {
     try {
       const response = await api.post('/auth/register', userData);
-      if (response.data.token) {
+      if (response.data.user) {
         localStorage.setItem('user', JSON.stringify(response.data.user));
       }
       return response.data;
@@ -18,7 +18,7 @@ const authService = {
   login: async (credentials) => {
     try {
       const response = await api.post('/auth/login', credentials);
-      if (response.data.token) {
+      if (response.data.user) {
         localStorage.setItem('user', JSON.stringify(response.data.user));
       }
       return response.data;
@@ -31,7 +31,7 @@ const authService = {
   googleLogin: async (googleToken) => {
     try {
       const response = await api.post('/auth/google', { token: googleToken });
-      if (response.data.token) {
+      if (response.data.user) {
         localStorage.setItem('user', JSON.stringify(response.data.user));
       }
       return response.data;
@@ -41,9 +41,29 @@ const authService = {
   },
 
   // Logout
-  logout: () => {
-    localStorage.removeItem('user');
-    window.location.href = '/login';
+  logout: async () => {
+    try {
+      await api.post('/auth/logout');
+    } catch (error) {
+      console.error('Logout error:', error);
+    } finally {
+      localStorage.removeItem('user');
+      window.location.href = '/login';
+    }
+  },
+
+  // Verify token and get user data
+  verifyToken: async () => {
+    try {
+      const response = await api.get('/auth/verify');
+      if (response.data.user) {
+        localStorage.setItem('user', JSON.stringify(response.data.user));
+      }
+      return response.data;
+    } catch (error) {
+      localStorage.removeItem('user');
+      throw error;
+    }
   },
 
   // Get current user from localStorage
@@ -54,7 +74,13 @@ const authService = {
 
   // Check if user is authenticated
   isAuthenticated: () => {
-    return !!localStorage.getItem('token');
+    return !!localStorage.getItem('user');
+  },
+
+  // Check if user is admin
+  isAdmin: () => {
+    const user = authService.getCurrentUser();
+    return user && user.role === 'admin';
   }
 };
 
