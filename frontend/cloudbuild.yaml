@@ -1,0 +1,73 @@
+# Frontend Cloud Build Configuration for GCP
+steps:
+  # Build the Docker image with build args
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - 'gcr.io/$PROJECT_ID/bus-booking-frontend:$COMMIT_SHA'
+      - '-t'
+      - 'gcr.io/$PROJECT_ID/bus-booking-frontend:latest'
+      - '--build-arg'
+      - 'REACT_APP_API_URL=${_API_URL}'
+      - '--build-arg'
+      - 'REACT_APP_GOOGLE_CLIENT_ID=${_GOOGLE_CLIENT_ID}'
+      - '.'
+    dir: 'frontend'
+
+  # Push the Docker image to Container Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'gcr.io/$PROJECT_ID/bus-booking-frontend:$COMMIT_SHA'
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'gcr.io/$PROJECT_ID/bus-booking-frontend:latest'
+
+  # Deploy to Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - 'bus-booking-frontend'
+      - '--image'
+      - 'gcr.io/$PROJECT_ID/bus-booking-frontend:$COMMIT_SHA'
+      - '--region'
+      - 'us-central1'
+      - '--platform'
+      - 'managed'
+      - '--allow-unauthenticated'
+      - '--port'
+      - '3000'
+      - '--set-env-vars'
+      - 'NODE_ENV=production,REACT_APP_API_URL=${_API_URL},REACT_APP_GOOGLE_CLIENT_ID=${_GOOGLE_CLIENT_ID}'
+      - '--min-instances'
+      - '0'
+      - '--max-instances'
+      - '10'
+      - '--memory'
+      - '512Mi'
+      - '--cpu'
+      - '1'
+      - '--timeout'
+      - '300'
+
+# Store images in Container Registry
+images:
+  - 'gcr.io/$PROJECT_ID/bus-booking-frontend:$COMMIT_SHA'
+  - 'gcr.io/$PROJECT_ID/bus-booking-frontend:latest'
+
+# Substitutions for build variables
+substitutions:
+  _API_URL: 'https://bus-booking-backend-xxxxx.run.app/api'
+  _GOOGLE_CLIENT_ID: 'your-google-client-id.apps.googleusercontent.com'
+
+# Timeout for the entire build
+timeout: 1200s
+
+options:
+  machineType: 'N1_HIGHCPU_8'
+  logging: CLOUD_LOGGING_ONLY
